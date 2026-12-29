@@ -16,6 +16,10 @@ token itself.
 
 Repository: <https://github.com/ogeth777/yolka>
 
+The name **YOLKA** (pronounced *YOL-ka*) is the Russian word for a fir
+tree, transliterated into Latin letters — a small Christmas tree that
+lives on a Sprite.
+
 ## Live deployment
 
 - **Sprite agent (the Hackmas entry):** https://yolka-casik.sprites.app/ —
