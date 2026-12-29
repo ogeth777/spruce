@@ -3,6 +3,7 @@
 // listen on 0.0.0.0 on the port from the environment.
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import { collectDigest, renderMarkdown, repoConfigured } from "./github.js";
 import { connectorStatus } from "./connector.js";
 import { runDigest } from "./cli.js";
@@ -189,6 +190,7 @@ async function page() {
       <input id="repo" placeholder="repo" value="DOMACATCHER">
       <button id="run">🎁 Build</button>
       <button class="ghost" id="preview">Preview (don't write)</button>
+      <button class="ghost" id="portfolio">📚 Portfolio briefing</button>
     </div>
     <p class="muted">After building, the Markdown lands in <code>DIGEST_PATH</code> — a Sprite
       schedule picks it up and forwards it.</p>
