@@ -1,4 +1,4 @@
-// YOLKA — HTTP front-end for the agent. The same process runs on
+// SPRUCE — HTTP front-end for the agent. The same process runs on
 // Fly Machines (via fly.toml) and on a Sprite (via sprite-env services):
 // listen on 0.0.0.0 on the port from the environment.
 import { createServer } from "node:http";
@@ -34,7 +34,7 @@ function readBody(req) {
 
 async function cachedMarkdown() {
   try {
-    return await readFile(process.env.DIGEST_PATH || "/home/sprite/yolka/digest.md", "utf8");
+    return await readFile(process.env.DIGEST_PATH || "/home/sprite/spruce/digest.md", "utf8");
   } catch {
     return null;
   }
@@ -42,7 +42,7 @@ async function cachedMarkdown() {
 
 async function cachedPortfolio() {
   try {
-    const base = process.env.DIGEST_PATH || "/home/sprite/yolka/digest.md";
+    const base = process.env.DIGEST_PATH || "/home/sprite/spruce/digest.md";
     return await readFile(join(dirname(base), "portfolio.md"), "utf8");
   } catch {
     return null;
@@ -60,14 +60,14 @@ const server = createServer(async (req, res) => {
 
     if (req.method === "GET" && path === "/api/status") {
       return json(res, 200, {
-        agent: "yolka",
+        agent: "spruce",
         connector: connectorStatus(),
         repo: {
           configured: repoConfigured(),
           owner: process.env.GITHUB_OWNER || null,
           name: process.env.GITHUB_REPO || null,
         },
-        digestPath: process.env.DIGEST_PATH || "/home/sprite/yolka/digest.md",
+        digestPath: process.env.DIGEST_PATH || "/home/sprite/spruce/digest.md",
       });
     }
 
@@ -115,7 +115,7 @@ const server = createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`yolka listening on http://${HOST}:${PORT}`);
+  console.log(`spruce listening on http://${HOST}:${PORT}`);
   console.log(`connector: ${JSON.stringify(connectorStatus())}`);
 });
 
@@ -127,7 +127,7 @@ async function page() {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>YOLKA · agent on a Sprite</title>
+<title>SPRUCE · agent on a Sprite</title>
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -169,7 +169,7 @@ async function page() {
 </head>
 <body>
 <div class="card">
-  <h1>YOL<span>KA</span> 🎄</h1>
+  <h1>SPRU<span>CE</span> 🎄</h1>
   <p class="sub">A personal agent running on a Fly.io Sprite. It inspects a repository through
      a <strong>Sprites connector</strong> — the GitHub key never lives inside the Sprite.</p>
   <div>
@@ -187,7 +187,7 @@ async function page() {
     <div class="k">Build a digest</div>
     <div class="row">
       <input id="owner" placeholder="owner" value="ogeth777">
-      <input id="repo" placeholder="repo" value="yolka">
+      <input id="repo" placeholder="repo" value="spruce">
       <button id="run">🎁 Build</button>
       <button class="ghost" id="preview">Preview (don't write)</button>
       <button class="ghost" id="portfolio">📚 Portfolio briefing</button>
@@ -201,7 +201,7 @@ async function page() {
     <pre id="out">The digest will appear here…</pre>
   </div>
 
-  <p class="muted">Yolka is an agent that lives on a Sprite, wakes up on request, and
+  <p class="muted">Spruce is an agent that lives on a Sprite, wakes up on request, and
      stores nobody's tokens. Built for Hackmas 2026.</p>
 </div>
 

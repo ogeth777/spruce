@@ -1,4 +1,4 @@
-# YOLKA 🎄 — a Fly.io Sprites agent for Hackmas 2026
+# SPRUCE 🎄 — a Fly.io Sprites agent for Hackmas 2026
 
 A personal agent that lives on a **Sprite**, wakes up on request, and builds a
 digest of a GitHub repository through a **Sprites connector**.
@@ -14,20 +14,19 @@ http://sprite.internal/v1/gateway/<provider>/<connection_id>/<path-to-api>
 There is no `Authorization` header in the request — the gateway injects the
 token itself.
 
-Repository: <https://github.com/ogeth777/yolka>
+Repository: <https://github.com/ogeth777/spruce>
 
-The name **YOLKA** (pronounced *YOL-ka*) is the Russian word for a fir
-tree, transliterated into Latin letters — a small Christmas tree that
-lives on a Sprite.
+The name **SPRUCE** is the English word for a fir tree — a small
+Christmas tree that lives on a Sprite.
 
 ## Live deployment
 
-- **Sprite agent (the Hackmas entry):** https://yolka-casik.sprites.app/ —
-  public, running on the Sprite `yolka` in the `oliverceo` organization.
-- **Fly Machines mirror:** https://yolka.fly.dev/
+- **Sprite agent (the Hackmas entry):** https://spruce-casik.sprites.app/ —
+  public, running on the Sprite `spruce` in the `oliverceo` organization.
+- **Fly Machines mirror:** https://spruce-agent.fly.dev/
 - **Connector:** a GitHub connection (`ogeth777`, scopes `repo` + `read:org`)
-  granted to Sprites with the `yolka` name prefix. The default watched
-  repository is this Hackmas repository itself (`ogeth777/yolka`); the
+  granted to Sprites with the `spruce` name prefix. The default watched
+  repository is this Hackmas repository itself (`ogeth777/spruce`); the
   portfolio briefing also covers the owner's other repositories such as
   `ogeth777/DOMACATCHER`. Verified live on 2026-12-29 through the Sprites
   gateway — no API key exists on the Sprite.
@@ -67,8 +66,8 @@ node src/cli.js digest
 
 1. Open your organization **`oliverceo`** in the Fly.io dashboard →
    **Launch** → **Launch from GitHub**.
-2. Refresh the repository list and pick **`ogeth777/yolka`**.
-3. Fly picks up `Dockerfile` (and `fly.toml`, app name `yolka-agent`) and
+2. Refresh the repository list and pick **`ogeth777/spruce`**.
+3. Fly picks up `Dockerfile` (and `fly.toml`, app name `spruce-agent`) and
    creates the app in the `oliverceo` organization. If the app name is taken,
    change it in `fly.toml`.
 4. Set the environment variables in the dashboard
@@ -87,25 +86,25 @@ export PATH="$HOME/.fly/bin:$PATH"
 fly auth login
 
 # 1. Create a Sprite and use it
-fly sprites create yolka
-fly sprites use yolka
+fly sprites create spruce
+fly sprites use spruce
 
 # 2. Copy the code into the Sprite
-git clone https://github.com/ogeth777/yolka.git /home/sprite/yolka
+git clone https://github.com/ogeth777/spruce.git /home/sprite/spruce
 
 # 3. Run it as an HTTP service inside the Sprite (CONNECTOR_ID comes from
 #    the dashboard connection — see "Connector setup" below)
-cd /home/sprite/yolka
-sprite-env services create yolka --restart always --http-port 8080 \
-  --dir /home/sprite/yolka \
+cd /home/sprite/spruce
+sprite-env services create spruce --restart always --http-port 8080 \
+  --dir /home/sprite/spruce \
   --env PORT=8080 --env CONNECTOR_PROVIDER=github \
   --env CONNECTOR_ID=<connection-id> \
-  --env GITHUB_OWNER=ogeth777 --env GITHUB_REPO=yolka \
-  --env DIGEST_PATH=/home/sprite/yolka/digest.md \
+  --env GITHUB_OWNER=ogeth777 --env GITHUB_REPO=spruce \
+  --env DIGEST_PATH=/home/sprite/spruce/digest.md \
   -- node src/server.js
 
 # 4. Make the Sprite URL public (so judges/demo viewers can open it)
-fly sprites config update yolka --org oliverceo --url-auth public
+fly sprites config update spruce --org oliverceo --url-auth public
 ```
 
 ### Connector setup (required for both options)
@@ -122,8 +121,8 @@ fly sprites config update yolka --org oliverceo --url-auth public
 CONNECTOR_PROVIDER=github
 CONNECTOR_ID=conn_xxxxxxxxxxxx
 GITHUB_OWNER=ogeth777
-GITHUB_REPO=yolka
-DIGEST_PATH=/home/sprite/yolka/digest.md
+GITHUB_REPO=spruce
+DIGEST_PATH=/home/sprite/spruce/digest.md
 ```
 
 A template lives in `.env.example`. Put secrets via `fly secrets set` —
@@ -157,7 +156,7 @@ fly.toml         # Fly Machines variant (organization oliverceo)
 
 1. Bring the agent up (Sprite or Machines).
 2. Open `/` and show the Status panel: the connector is configured and the
-   default watched repository is this Hackmas repo itself (`ogeth777/yolka`)
+   default watched repository is this Hackmas repo itself (`ogeth777/spruce`)
    — the agent digesting its own codebase through the gateway.
 3. Click "🎁 Build" twice: the first run stores a digest in the Sprite's
    memory, the second shows the **What's new** diff and fresh-commit triage.

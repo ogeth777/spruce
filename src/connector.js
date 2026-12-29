@@ -46,7 +46,7 @@ async function tryFetch(url, init, timeoutMs) {
     ...init,
     signal: AbortSignal.timeout(timeoutMs),
     headers: {
-      "User-Agent": "yolka-hackmas-agent/1.0",
+      "User-Agent": "spruce-hackmas-agent/1.0",
       Accept: "application/json",
       ...(init?.headers || {}),
     },

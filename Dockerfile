@@ -1,4 +1,4 @@
-# YOLKA — zero-dependency Node.js agent.
+# SPRUCE — zero-dependency Node.js agent.
 # No node_modules: the agent uses only the Node standard library, so the
 # image builds in seconds and `fly launch` needs no build step beyond this.
 FROM node:22-slim

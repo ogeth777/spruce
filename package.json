@@ -1,8 +1,8 @@
 {
-  "name": "yolka",
+  "name": "spruce",
   "version": "1.0.0",
   "private": true,
-  "description": "YOLKA — a personal agent on Fly.io Sprites: builds a GitHub digest through a Sprites connector (the key never enters the Sprite).",
+  "description": "SPRUCE — a personal agent on Fly.io Sprites: builds a GitHub digest through a Sprites connector (the key never enters the Sprite).",
   "type": "module",
   "engines": {
     "node": ">=20"

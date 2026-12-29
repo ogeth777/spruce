@@ -15,12 +15,12 @@ import {
 } from "./github.js";
 
 function baseDir() {
-  return dirname(process.env.DIGEST_PATH || "/home/sprite/yolka/digest.md");
+  return dirname(process.env.DIGEST_PATH || "/home/sprite/spruce/digest.md");
 }
 
 function outPath(mode) {
   if (mode === "portfolio") return join(baseDir(), "portfolio.md");
-  return process.env.DIGEST_PATH || "/home/sprite/yolka/digest.md";
+  return process.env.DIGEST_PATH || "/home/sprite/spruce/digest.md";
 }
 
 function jsonSibling(mdPath) {

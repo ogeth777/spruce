@@ -1,8 +1,8 @@
-# YOLKA on Fly Machines (organization: oliverceo).
+# SPRUCE on Fly Machines (organization: oliverceo).
 # With "Launch from GitHub" Fly may generate its own fly.toml —
 # this file is for `fly launch` / `fly deploy`.
 # If the app name is taken, change `app` to another unique name.
-app = "yolka-agent"
+app = "spruce-agent"
 primary_region = "ams"
 
 [build]
@@ -11,8 +11,8 @@ primary_region = "ams"
   PORT = "8080"
   CONNECTOR_PROVIDER = "github"
   GITHUB_OWNER = "ogeth777"
-  GITHUB_REPO = "yolka"
-  DIGEST_PATH = "/tmp/yolka/digest.md"
+  GITHUB_REPO = "spruce"
+  DIGEST_PATH = "/tmp/spruce/digest.md"
 
 # CONNECTOR_ID and any secrets — only via `fly secrets set`,
 # never write them into fly.toml.
