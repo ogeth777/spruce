@@ -108,7 +108,8 @@ fly sprites config update yolka --org oliverceo --url-auth public
 
 1. In the Fly.io dashboard open your organization → **Connectors** →
    **Add connection** → pick a provider (e.g. **GitHub**, sign-in via OAuth).
-2. Copy the **connection ID** (`conn_...`).
+2. Copy the **connection ID** from the connection's API-usage snippet in
+   the dashboard (an opaque identifier — the credential itself stays in Fly).
 3. Grant the Sprite access to that connection (deny-by-default: without a
    grant the gateway returns 401/403).
 4. Configure the agent environment:
@@ -142,7 +143,7 @@ src/
   connector.js   # Sprites gateway calls (Sprites 2 and 1, no Authorization header)
   github.js      # repository digest via the GitHub REST API
   cli.js         # node src/cli.js digest — for cron/automation on a Sprite
-  server.js      # HTTP: /, /health, /api/status, /api/digest (+preview)
+  server.js      # HTTP: /, /health, /api/status, /api/digest (+preview), /api/portfolio
 Dockerfile
 fly.toml         # Fly Machines variant (organization oliverceo)
 .env.example
