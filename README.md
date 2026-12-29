@@ -32,7 +32,12 @@ Repository: <https://github.com/ogeth777/yolka->
 - `GET /health` — is the process alive
 - `GET /api/status` — is the connector configured, and which repo is watched
 - `POST /api/digest` — build a digest (open issues, pull requests, latest
-  commits) and write the Markdown to `DIGEST_PATH`
+  commits) with **triage flags** (drafts, stacked PRs, deployment/security-
+  sensitive changes) and a **"What's new" diff** against the previous run
+  stored on the Sprite's disk; writes the Markdown to `DIGEST_PATH`
+- `POST /api/portfolio` — a briefing across all of the owner's repositories:
+  open PRs/issues and the latest commit per repo
+- `GET /api/portfolio` — the last portfolio briefing from disk
 - `POST /api/digest/preview` — build a digest on the fly for any owner/repo
   without touching the file
 - `GET /api/digest` — return the last built digest from disk

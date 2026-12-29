@@ -39,6 +39,15 @@ async function cachedMarkdown() {
   }
 }
 
+async function cachedPortfolio() {
+  try {
+    const base = process.env.DIGEST_PATH || "/home/sprite/yolka/digest.md";
+    return await readFile(join(dirname(base), "portfolio.md"), "utf8");
+  } catch {
+    return null;
+  }
+}
+
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
   const path = url.pathname;
@@ -80,6 +89,17 @@ const server = createServer(async (req, res) => {
       if (repo) process.env.GITHUB_REPO = repo;
       const { digest, markdown } = await runDigest({ write: false });
       return json(res, digest.ok ? 200 : 502, { ok: digest.ok, digest, markdown });
+    }
+
+    if (req.method === "GET" && path === "/api/portfolio") {
+      const markdown = await cachedPortfolio();
+      if (!markdown) return json(res, 404, { ok: false, error: "portfolio briefing has not been built yet" });
+      return json(res, 200, { ok: true, markdown });
+    }
+
+    if (req.method === "POST" && path === "/api/portfolio") {
+      const { digest, markdown, path: writtenTo } = await runDigest({ mode: "portfolio" });
+      return json(res, digest.ok ? 200 : 502, { ok: digest.ok, digest, markdown, writtenTo });
     }
 
     if (req.method === "GET" && (path === "/" || path === "/index.html")) {
@@ -224,8 +244,24 @@ async function run(write) {
   }
 }
 
+async function runPortfolio() {
+  $('out').textContent = 'scanning all repositories…';
+  try {
+    const res = await fetch('/api/portfolio', { method: 'POST' });
+    const data = await res.json();
+    if (data.ok) {
+      $('out').textContent = data.markdown;
+    } else {
+      $('out').textContent = 'Error: ' + JSON.stringify(data.digest?.failures || data.error, null, 2);
+    }
+  } catch (e) {
+    $('out').textContent = 'Network error: ' + e;
+  }
+}
+
 $('run').onclick = () => run(true);
 $('preview').onclick = () => run(false);
+$('portfolio').onclick = () => runPortfolio();
 status();
 </script>
 </body>

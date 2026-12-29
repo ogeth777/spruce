@@ -82,7 +82,156 @@ export async function collectDigest() {
   };
 }
 
-export function renderMarkdown(digest) {
+// --- Agent extras: triage, memory (diff vs previous run), portfolio ---
+
+function triageLines(digest) {
+  const lines = [];
+  for (const p of digest.pulls || []) {
+    const flags = [];
+    if (/\[?draft\]?/i.test(p.title)) flags.push("draft — not ready to merge");
+    const dep = p.title.match(/(?:stacked on|depends on|based on|blocked by)\s+(?:PR\s*)?#(\d+)/i);
+    if (dep) flags.push(`stacked on / depends on #${dep[1]}`);
+    if (/(deploy|production|prod\b|\bci\b|secret|auth|security|dns|token|credential)/i.test(p.title)) {
+      flags.push("touches a deployment/security-sensitive area — review carefully");
+    }
+    if (flags.length) {
+      lines.push(`- [PR #${p.number} ${p.title}](${p.url}) — ${flags.join("; ")}`);
+    }
+  }
+  const today = String(digest.at || "").slice(0, 10);
+  const fresh = (digest.commits || []).filter((c) => String(c.date || "").startsWith(today)).length;
+  if (fresh) lines.push(`- ${fresh} commit(s) landed today — active development.`);
+  return lines;
+}
+
+function whatsNewLines(digest, previous) {
+  if (
+    !previous ||
+    !previous.repo ||
+    previous.repo.owner !== digest.repo.owner ||
+    previous.repo.name !== digest.repo.name
+  ) {
+    return [
+      "_First recorded run — the agent stores this digest on the Sprite and will diff the next one against it._",
+    ];
+  }
+  const lines = [];
+  const prevPRs = new Set((previous.pulls || []).map((p) => p.number));
+  const currPRs = digest.pulls || [];
+  for (const p of currPRs.filter((p) => !prevPRs.has(p.number))) {
+    lines.push(`- New PR #${p.number}: ${p.title}`);
+  }
+  for (const p of previous.pulls || []) {
+    if (!currPRs.some((c) => c.number === p.number)) {
+      lines.push(`- PR #${p.number} closed or merged since last run: ${p.title}`);
+    }
+  }
+  const prevSHAs = new Set((previous.commits || []).map((c) => c.sha));
+  for (const c of (digest.commits || []).filter((c) => !prevSHAs.has(c.sha))) {
+    lines.push(`- New commit \`${c.sha}\` ${c.message}`);
+  }
+  if (lines.length === 0) lines.push("_No changes since the last recorded run._");
+  return lines;
+}
+
+export async function collectPortfolio(limit = 5) {
+  const { provider, connectionId, owner } = cfg();
+  if (!connectionId) {
+    throw new Error(
+      "Connector is not configured. Open organization -> Connectors in the Fly.io dashboard, " +
+        "add a connection (e.g. GitHub) and grant the Sprite access to it.",
+    );
+  }
+  if (!owner) throw new Error("GITHUB_OWNER is not set");
+
+  const failures = [];
+  const listRes = await callConnector(
+    provider,
+    connectionId,
+    `/users/${owner}/repos?sort=updated&per_page=20&type=owner`,
+  );
+  if (!listRes.ok) {
+    return {
+      ok: false,
+      failures: [`repos: HTTP ${listRes.status} ${String(listRes.text).slice(0, 200)}`],
+      at: new Date().toISOString(),
+      owner,
+      repos: [],
+    };
+  }
+
+  const all = (Array.isArray(listRes.json) ? listRes.json : []).filter((r) => !r.fork);
+  const picked = all.slice(0, limit);
+
+  const repos = await Promise.all(
+    picked.map(async (r) => {
+      const [pullsRes, issuesRes, commitsRes] = await Promise.all([
+        callConnector(provider, connectionId, `/repos/${owner}/${r.name}/pulls?state=open&per_page=100`),
+        callConnector(provider, connectionId, `/repos/${owner}/${r.name}/issues?state=open&per_page=100`),
+        callConnector(provider, connectionId, `/repos/${owner}/${r.name}/commits?per_page=1`),
+      ]);
+      for (const [name, res] of [["pulls", pullsRes], ["issues", issuesRes], ["commits", commitsRes]]) {
+        if (!res.ok) failures.push(`${r.name}/${name}: HTTP ${res.status} ${String(res.text).slice(0, 160)}`);
+      }
+      const plainIssues = Array.isArray(issuesRes.json)
+        ? issuesRes.json.filter((i) => !i.pull_request)
+        : [];
+      const latest = Array.isArray(commitsRes.json) ? commitsRes.json[0] : null;
+      return {
+        name: r.name,
+        url: r.html_url || `https://github.com/${owner}/${r.name}`,
+        description: r.description || "",
+        language: r.language || "",
+        stars: r.stargazers_count ?? null,
+        updatedAt: r.updated_at || "",
+        openPRs: Array.isArray(pullsRes.json) ? pullsRes.json.length : null,
+        openIssues: plainIssues.length,
+        latestCommit: latest
+          ? {
+              sha: String(latest.sha || "").slice(0, 7),
+              message: (latest.commit?.message || "").split("\n")[0],
+              date: latest.commit?.author?.date || "",
+            }
+          : null,
+      };
+    }),
+  );
+
+  return { ok: failures.length === 0, failures, at: new Date().toISOString(), owner, repos };
+}
+
+export function renderPortfolioMarkdown(pf) {
+  const lines = [];
+  lines.push(`# Portfolio briefing: @${pf.owner}`);
+  lines.push("");
+  lines.push(`_Collected: ${pf.at}_`);
+  lines.push("");
+  if (!pf.ok) {
+    lines.push("> ⚠️ Some requests failed:");
+    for (const f of pf.failures) lines.push(`> - ${f}`);
+    lines.push("");
+  }
+  if (!pf.repos || pf.repos.length === 0) lines.push("_No repositories found._");
+  for (const r of pf.repos) {
+    lines.push(`## [${r.name}](${r.url})`);
+    lines.push("");
+    lines.push(
+      `**${r.description || "No description"}**${r.language ? ` · ${r.language}` : ""} · ⭐ ${r.stars ?? "?"}`,
+    );
+    lines.push(
+      `Open PRs: ${r.openPRs ?? "?"} · Open issues: ${r.openIssues ?? "?"} · Updated: ${
+        String(r.updatedAt || "?").slice(0, 10)
+      }`,
+    );
+    if (r.latestCommit) {
+      lines.push(`Latest: \`${r.latestCommit.sha}\` ${r.latestCommit.message}`);
+    }
+    lines.push("");
+  }
+  return lines.join("\n");
+}
+
+export function renderMarkdown(digest, previous = null) {
   const { repo, issues, pulls, commits, at, ok, failures } = digest;
   const lines = [];
   lines.push(`# Summary: ${repo.owner}/${repo.name}`);
@@ -99,6 +248,16 @@ export function renderMarkdown(digest) {
   lines.push(
     `Open issues & PRs: ${repo.openIssues ?? "?"} · ⭐ ${repo.stars ?? "?"} · ${repo.url}`,
   );
+  lines.push("");
+  lines.push(`## What's new since the last run`);
+  lines.push("");
+  for (const l of whatsNewLines(digest, previous)) lines.push(l);
+  lines.push("");
+  const triage = triageLines(digest);
+  lines.push(`## Triage — needs attention`);
+  lines.push("");
+  if (triage.length === 0) lines.push("_Nothing flagged._");
+  for (const t of triage) lines.push(t);
   lines.push("");
   lines.push(`## Open issues (${issues.length})`);
   lines.push("");
