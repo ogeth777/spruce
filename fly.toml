@@ -3,7 +3,7 @@
 # this file is for `fly launch` / `fly deploy`.
 # If the app name is taken, change `app` to another unique name.
 app = "spruce-agent"
-primary_region = "ams"
+primary_region = "fra"
 
 [build]
 
