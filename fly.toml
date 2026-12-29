@@ -11,7 +11,7 @@ primary_region = "ams"
   PORT = "8080"
   CONNECTOR_PROVIDER = "github"
   GITHUB_OWNER = "ogeth777"
-  GITHUB_REPO = "yolka-"
+  GITHUB_REPO = "yolka"
   DIGEST_PATH = "/tmp/yolka/digest.md"
 
 # CONNECTOR_ID and any secrets — only via `fly secrets set`,

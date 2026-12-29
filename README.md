@@ -14,7 +14,7 @@ http://sprite.internal/v1/gateway/<provider>/<connection_id>/<path-to-api>
 There is no `Authorization` header in the request — the gateway injects the
 token itself.
 
-Repository: <https://github.com/ogeth777/yolka->
+Repository: <https://github.com/ogeth777/yolka>
 
 ## Live deployment
 
@@ -23,7 +23,7 @@ Repository: <https://github.com/ogeth777/yolka->
 - **Fly Machines mirror:** https://yolka.fly.dev/
 - **Connector:** a GitHub connection (`ogeth777`, scopes `repo` + `read:org`)
   granted to Sprites with the `yolka` name prefix. The default watched
-  repository is this Hackmas repository itself (`ogeth777/yolka-`); the
+  repository is this Hackmas repository itself (`ogeth777/yolka`); the
   portfolio briefing also covers the owner's other repositories such as
   `ogeth777/DOMACATCHER`. Verified live on 2026-12-29 through the Sprites
   gateway — no API key exists on the Sprite.
@@ -63,7 +63,7 @@ node src/cli.js digest
 
 1. Open your organization **`oliverceo`** in the Fly.io dashboard →
    **Launch** → **Launch from GitHub**.
-2. Refresh the repository list and pick **`ogeth777/yolka-`**.
+2. Refresh the repository list and pick **`ogeth777/yolka`**.
 3. Fly picks up `Dockerfile` (and `fly.toml`, app name `yolka-agent`) and
    creates the app in the `oliverceo` organization. If the app name is taken,
    change it in `fly.toml`.
@@ -87,7 +87,7 @@ fly sprites create yolka
 fly sprites use yolka
 
 # 2. Copy the code into the Sprite
-git clone https://github.com/ogeth777/yolka-.git /home/sprite/yolka
+git clone https://github.com/ogeth777/yolka.git /home/sprite/yolka
 
 # 3. Run it as an HTTP service inside the Sprite (CONNECTOR_ID comes from
 #    the dashboard connection — see "Connector setup" below)
@@ -96,7 +96,7 @@ sprite-env services create yolka --restart always --http-port 8080 \
   --dir /home/sprite/yolka \
   --env PORT=8080 --env CONNECTOR_PROVIDER=github \
   --env CONNECTOR_ID=<connection-id> \
-  --env GITHUB_OWNER=ogeth777 --env GITHUB_REPO=yolka- \
+  --env GITHUB_OWNER=ogeth777 --env GITHUB_REPO=yolka \
   --env DIGEST_PATH=/home/sprite/yolka/digest.md \
   -- node src/server.js
 
@@ -117,7 +117,7 @@ fly sprites config update yolka --org oliverceo --url-auth public
 CONNECTOR_PROVIDER=github
 CONNECTOR_ID=conn_xxxxxxxxxxxx
 GITHUB_OWNER=ogeth777
-GITHUB_REPO=yolka-
+GITHUB_REPO=yolka
 DIGEST_PATH=/home/sprite/yolka/digest.md
 ```
 
@@ -152,7 +152,7 @@ fly.toml         # Fly Machines variant (organization oliverceo)
 
 1. Bring the agent up (Sprite or Machines).
 2. Open `/` and show the Status panel: the connector is configured and the
-   default watched repository is this Hackmas repo itself (`ogeth777/yolka-`)
+   default watched repository is this Hackmas repo itself (`ogeth777/yolka`)
    — the agent digesting its own codebase through the gateway.
 3. Click "🎁 Build" twice: the first run stores a digest in the Sprite's
    memory, the second shows the **What's new** diff and fresh-commit triage.
