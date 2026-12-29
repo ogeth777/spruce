@@ -22,9 +22,11 @@ Repository: <https://github.com/ogeth777/yolka->
   public, running on the Sprite `yolka` in the `oliverceo` organization.
 - **Fly Machines mirror:** https://yolka.fly.dev/
 - **Connector:** a GitHub connection (`ogeth777`, scopes `repo` + `read:org`)
-  granted to Sprites with the `yolka` name prefix. Verified live on
-  2026-12-29: the agent built a digest of `ogeth777/DOMACATCHER` through the
-  Sprites gateway — no API key exists on the Sprite.
+  granted to Sprites with the `yolka` name prefix. The default watched
+  repository is this Hackmas repository itself (`ogeth777/yolka-`); the
+  portfolio briefing also covers the owner's other repositories such as
+  `ogeth777/DOMACATCHER`. Verified live on 2026-12-29 through the Sprites
+  gateway — no API key exists on the Sprite.
 
 ## What the agent does
 
@@ -94,7 +96,7 @@ sprite-env services create yolka --restart always --http-port 8080 \
   --dir /home/sprite/yolka \
   --env PORT=8080 --env CONNECTOR_PROVIDER=github \
   --env CONNECTOR_ID=<connection-id> \
-  --env GITHUB_OWNER=ogeth777 --env GITHUB_REPO=DOMACATCHER \
+  --env GITHUB_OWNER=ogeth777 --env GITHUB_REPO=yolka- \
   --env DIGEST_PATH=/home/sprite/yolka/digest.md \
   -- node src/server.js
 
@@ -115,7 +117,7 @@ fly sprites config update yolka --org oliverceo --url-auth public
 CONNECTOR_PROVIDER=github
 CONNECTOR_ID=conn_xxxxxxxxxxxx
 GITHUB_OWNER=ogeth777
-GITHUB_REPO=DOMACATCHER
+GITHUB_REPO=yolka-
 DIGEST_PATH=/home/sprite/yolka/digest.md
 ```
 
@@ -149,10 +151,16 @@ fly.toml         # Fly Machines variant (organization oliverceo)
 ## Demo for the Hackmas submission
 
 1. Bring the agent up (Sprite or Machines).
-2. Open `/` and click "🎁 Build".
-3. Show the Markdown digest for the repository and the Status panel with the
-   connector provider and connection ID.
-4. Record a short screencast/screenshots and attach them to the submission
+2. Open `/` and show the Status panel: the connector is configured and the
+   default watched repository is this Hackmas repo itself (`ogeth777/yolka-`)
+   — the agent digesting its own codebase through the gateway.
+3. Click "🎁 Build" twice: the first run stores a digest in the Sprite's
+   memory, the second shows the **What's new** diff and fresh-commit triage.
+4. Click "📚 Portfolio briefing" to show the agent watching the owner's
+   other repositories (e.g. `DOMACATCHER` with its open PRs). For triage
+   flags on a busy repo, type `DOMACATCHER` in the repo field and click
+   Preview (drafts, stacked PRs, deployment-sensitive changes get flagged).
+5. Record a short screencast/screenshots and attach them to the submission
    together with a link to this repository.
 
 Hackmas 2026 deadline: midnight PST, January 1, 2027. Prizes: $2500 / $1500 /

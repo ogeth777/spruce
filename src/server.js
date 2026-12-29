@@ -187,7 +187,7 @@ async function page() {
     <div class="k">Build a digest</div>
     <div class="row">
       <input id="owner" placeholder="owner" value="ogeth777">
-      <input id="repo" placeholder="repo" value="DOMACATCHER">
+      <input id="repo" placeholder="repo" value="yolka-">
       <button id="run">🎁 Build</button>
       <button class="ghost" id="preview">Preview (don't write)</button>
       <button class="ghost" id="portfolio">📚 Portfolio briefing</button>
