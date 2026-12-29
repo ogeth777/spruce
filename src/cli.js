@@ -1,6 +1,6 @@
-// Запуск из командной строки — для Sprite-автоматизаций и крона.
+// Command-line entry point — for Sprite automations and cron.
 //   node src/cli.js digest
-// Пишет Markdown в DIGEST_PATH и печатает его в stdout.
+// Writes Markdown to DIGEST_PATH and prints it to stdout.
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
@@ -44,9 +44,9 @@ if (isMain) {
   try {
     const { markdown, path } = await runDigest();
     console.log(markdown);
-    console.error(`\nзаписано: ${path}`);
+    console.error(`\nwrote: ${path}`);
   } catch (err) {
-    console.error(`ошибка: ${err.message}`);
+    console.error(`error: ${err.message}`);
     process.exit(1);
   }
 }

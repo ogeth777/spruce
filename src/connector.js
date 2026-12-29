@@ -1,13 +1,14 @@
-// Ключ к внешнему сервису никогда не попадает в Sprite.
-// Агент зовёт gateway Sprites, а gateway подставляет креденшл, который
-// хранится в организации. Отсюда два следствия:
-//   1. В коде и в env нет токенов — только provider и ID соединения.
-//   2. В запросе нет заголовка Authorization: gateway знает, кто зовёт.
+// The key to an external service never enters the Sprite.
+// The agent calls the Sprites gateway, and the gateway injects the
+// credential that is stored in the organization. Two consequences:
+//   1. There are no tokens in code or env — only provider + connection ID.
+//   2. There is no Authorization header in the request: the gateway
+//      knows who is calling.
 //
-// Базовый URL gateway зависит от версии Sprites:
+// The gateway base URL depends on the Sprites version:
 //   Sprites 2 -> http://sprite.internal/v1/gateway
 //   Sprites 1 -> https://api.sprites.dev/v1/gateway
-// Путь дальше одинаковый: /<provider>/<connection_id>/<path>
+// The rest of the path is the same: /<provider>/<connection_id>/<path>
 
 const DEFAULT_BASES = [
   "http://sprite.internal/v1/gateway",
@@ -54,11 +55,11 @@ async function tryFetch(url, init, timeoutMs) {
   return { ok: res.ok, status: res.status, text };
 }
 
-// Универсальный вызов коннектора. Пробует базовые URL по очереди и возвращает
-// первый успешный ответ, чтобы агент работал и на Sprites 1, и на Sprites 2.
+// Universal connector call. Tries the base URLs in order and returns the
+// first successful response, so the agent works on both Sprites 1 and 2.
 export async function callConnector(provider, connectionId, path, init = {}, timeoutMs = 20000) {
   if (!provider || !connectionId) {
-    throw new Error("CONNECTOR_PROVIDER и CONNECTOR_ID не заданы");
+    throw new Error("CONNECTOR_PROVIDER and CONNECTOR_ID are not set");
   }
 
   const candidates = bases().map((base) => joinUrl(base, provider, connectionId, path));
@@ -70,8 +71,8 @@ export async function callConnector(provider, connectionId, path, init = {}, tim
       if (result.ok) {
         return { url, ...result, json: safeJson(result.text) };
       }
-      // 401/403/404 от gateway — это ответ про политику или путь, а не про
-      // неправильный базовый URL. Прекращаем перебор и отдаём причину.
+      // A 401/403/404 from the gateway means a policy or path problem,
+      // not a wrong base URL. Stop trying bases and surface the reason.
       if (result.status >= 400 && result.status < 500) {
         return { url, ...result, json: safeJson(result.text) };
       }
@@ -81,7 +82,7 @@ export async function callConnector(provider, connectionId, path, init = {}, tim
     }
   }
 
-  throw lastError || new Error("gateway недоступен");
+  throw lastError || new Error("gateway is unreachable");
 }
 
 function safeJson(text) {

@@ -1,6 +1,6 @@
-// YOLKA — HTTP-обвязка агента. Один и тот же процесс работает и на
-// Fly Machines (через fly.toml), и на Sprite (через sprite-env services):
-// слушаем 0.0.0.0 на порту из окружения.
+// YOLKA — HTTP front-end for the agent. The same process runs on
+// Fly Machines (via fly.toml) and on a Sprite (via sprite-env services):
+// listen on 0.0.0.0 on the port from the environment.
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { collectDigest, renderMarkdown, repoConfigured } from "./github.js";
@@ -63,7 +63,7 @@ const server = createServer(async (req, res) => {
 
     if (req.method === "GET" && path === "/api/digest") {
       const markdown = await cachedMarkdown();
-      if (!markdown) return json(res, 404, { ok: false, error: "сводка ещё не собиралась" });
+      if (!markdown) return json(res, 404, { ok: false, error: "digest has not been built yet" });
       return json(res, 200, { ok: true, markdown });
     }
 
@@ -73,7 +73,7 @@ const server = createServer(async (req, res) => {
     }
 
     if (req.method === "POST" && path === "/api/digest/preview") {
-      // Собрать сводку, но не перезаписывать файл.
+      // Build a digest without overwriting the file.
       const body = await readBody(req);
       const { owner, repo } = JSON.parse(body || "{}");
       if (owner) process.env.GITHUB_OWNER = owner;
@@ -98,15 +98,15 @@ server.listen(PORT, HOST, () => {
   console.log(`connector: ${JSON.stringify(connectorStatus())}`);
 });
 
-// Новогодний UI: салатовая ёлка, мулльтоп, чулок. Сделано нарочно по-колхозному —
-// на Hackmas есть номинация «самый безвкусный свитер».
+// Deliberately garish New Year UI: lime tree, Comic Sans, tinsel.
+// Hackmas even has a nomination for the ugliest sweater — we are ready.
 async function page() {
   return `<!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ЁЛКА · агент на Sprite</title>
+<title>YOLKA · agent on a Sprite</title>
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -148,9 +148,9 @@ async function page() {
 </head>
 <body>
 <div class="card">
-  <h1>ЁЛ<span>КА</span> 🎄</h1>
-  <p class="sub">Персональный агент на Fly.io Sprite. Смотрит репозиторий через
-     <strong>Sprites-коннектор</strong> — ключ к GitHub не лежит в Sprite.</p>
+  <h1>YOL<span>KA</span> 🎄</h1>
+  <p class="sub">A personal agent running on a Fly.io Sprite. It inspects a repository through
+     a <strong>Sprites connector</strong> — the GitHub key never lives inside the Sprite.</p>
   <div>
     <span class="badge">Hackmas 2026</span>
     <span class="badge">Sprites 2</span>
@@ -158,29 +158,29 @@ async function page() {
   </div>
 
   <div class="panel">
-    <div class="k">Состояние</div>
-    <div class="row" id="status"><span class="muted">загружаю…</span></div>
+    <div class="k">Status</div>
+    <div class="row" id="status"><span class="muted">loading…</span></div>
   </div>
 
   <div class="panel">
-    <div class="k">Собрать сводку</div>
+    <div class="k">Build a digest</div>
     <div class="row">
       <input id="owner" placeholder="owner" value="ogeth777">
       <input id="repo" placeholder="repo" value="DOMACATCHER">
-      <button id="run">🎁 Собрать</button>
-      <button class="ghost" id="preview">Предпросмотр (без записи)</button>
+      <button id="run">🎁 Build</button>
+      <button class="ghost" id="preview">Preview (don't write)</button>
     </div>
-    <p class="muted">После сбора Markdown падает в <code>DIGEST_PATH</code> — его подхватывает
-      расписание Sprite и шлёт дальше.</p>
+    <p class="muted">After building, the Markdown lands in <code>DIGEST_PATH</code> — a Sprite
+      schedule picks it up and forwards it.</p>
   </div>
 
   <div class="panel">
-    <div class="k">Результат</div>
-    <pre id="out">Здесь появится сводка…</pre>
+    <div class="k">Result</div>
+    <pre id="out">The digest will appear here…</pre>
   </div>
 
-  <p class="muted">Ёлка — это агент, который живёт на Sprite, просыпается по запросу и
-     не хранит чужие токены. Собрана на Hackmas 2026.</p>
+  <p class="muted">Yolka is an agent that lives on a Sprite, wakes up on request, and
+     stores nobody's tokens. Built for Hackmas 2026.</p>
 </div>
 
 <script>
@@ -192,21 +192,21 @@ async function status() {
     const c = s.connector;
     $('status').innerHTML = [
       '<span>' + (c.configured
-        ? '<span class="ok">●</span> коннектор: <b>' + c.provider + '</b> / ' + c.connectionId
-        : '<span class="bad">●</span> коннектор не настроен') + '</span>',
+        ? '<span class="ok">●</span> connector: <b>' + c.provider + '</b> / ' + c.connectionId
+        : '<span class="bad">●</span> connector is not configured') + '</span>',
       '<span>' + (s.repo.configured
-        ? '<span class="ok">●</span> репозиторий: <b>' + s.repo.owner + '/' + s.repo.name + '</b>'
-        : '<span class="bad">●</span> репозиторий не задан') + '</span>',
+        ? '<span class="ok">●</span> repository: <b>' + s.repo.owner + '/' + s.repo.name + '</b>'
+        : '<span class="bad">●</span> repository is not set') + '</span>',
       '<span class="muted">gateway: ' + c.base + '</span>',
       '<span class="muted">digest: ' + s.digestPath + '</span>',
     ].join('');
   } catch (e) {
-    $('status').innerHTML = '<span class="bad">не удалось получить статус: ' + e + '</span>';
+    $('status').innerHTML = '<span class="bad">could not load status: ' + e + '</span>';
   }
 }
 
 async function run(write) {
-  $('out').textContent = 'работаю…';
+  $('out').textContent = 'working…';
   try {
     const res = await fetch(write ? '/api/digest' : '/api/digest/preview', {
       method: 'POST',
@@ -217,10 +217,10 @@ async function run(write) {
     if (data.ok) {
       $('out').textContent = data.markdown;
     } else {
-      $('out').textContent = 'Ошибка: ' + JSON.stringify(data.digest?.failures || data.error, null, 2);
+      $('out').textContent = 'Error: ' + JSON.stringify(data.digest?.failures || data.error, null, 2);
     }
   } catch (e) {
-    $('out').textContent = 'Ошибка сети: ' + e;
+    $('out').textContent = 'Network error: ' + e;
   }
 }
 

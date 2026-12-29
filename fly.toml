@@ -1,7 +1,7 @@
-# YOLKA on Fly Machines (организация oliverceo).
-# При «Launch from GitHub» Fly может сгенерировать свой fly.toml —
-# этот файл нужен, если деплоишь через `fly launch` / `fly deploy`.
-# Если имя приложения занято, смени app на другое уникальное.
+# YOLKA on Fly Machines (organization: oliverceo).
+# With "Launch from GitHub" Fly may generate its own fly.toml —
+# this file is for `fly launch` / `fly deploy`.
+# If the app name is taken, change `app` to another unique name.
 app = "yolka-agent"
 primary_region = "ams"
 
@@ -14,8 +14,8 @@ primary_region = "ams"
   GITHUB_REPO = "DOMACATCHER"
   DIGEST_PATH = "/tmp/yolka/digest.md"
 
-# CONNECTOR_ID и любые секреты — только через `fly secrets set`,
-# никогда не пиши их в fly.toml.
+# CONNECTOR_ID and any secrets — only via `fly secrets set`,
+# never write them into fly.toml.
 
 [http_service]
   internal_port = 8080

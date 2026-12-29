@@ -1,6 +1,6 @@
-// Сводка по GitHub через коннектор.
-// Путь, который уходит в gateway, — это обычный путь GitHub REST API.
-// Gateway подставляет токен и пересылает запрос в api.github.com.
+// Repository digest via the Sprites connector.
+// The path sent to the gateway is a plain GitHub REST API path.
+// The gateway injects the token and forwards the request to api.github.com.
 
 import { callConnector } from "./connector.js";
 
@@ -22,12 +22,12 @@ export async function collectDigest() {
   const { provider, connectionId, owner, repo } = cfg();
   if (!connectionId) {
     throw new Error(
-      "Коннектор не настроен. Открой organization -> Connectors в дашборде Fly.io, " +
-        "добавь соединение (например GitHub) и выдай доступ Sprite.",
+      "Connector is not configured. Open organization -> Connectors in the Fly.io dashboard, " +
+        "add a connection (e.g. GitHub) and grant the Sprite access to it.",
     );
   }
   if (!owner || !repo) {
-    throw new Error("Не заданы GITHUB_OWNER и GITHUB_REPO");
+    throw new Error("GITHUB_OWNER and GITHUB_REPO are not set");
   }
 
   const [issues, pulls, commits, repoMeta] = await Promise.all([
@@ -64,7 +64,7 @@ export async function collectDigest() {
       openIssues: repoInfo.open_issues_count ?? null,
     },
     issues: issueList
-      .filter((i) => !i.pull_request) // GitHub отдаёт PR в том числе в /issues
+      .filter((i) => !i.pull_request) // GitHub also returns PRs from /issues
       .slice(0, 10)
       .map((i) => ({ number: i.number, title: i.title, url: i.html_url, user: i.user?.login })),
     pulls: pullList.slice(0, 10).map((p) => ({
@@ -85,34 +85,34 @@ export async function collectDigest() {
 export function renderMarkdown(digest) {
   const { repo, issues, pulls, commits, at, ok, failures } = digest;
   const lines = [];
-  lines.push(`# Сводка: ${repo.owner}/${repo.name}`);
+  lines.push(`# Summary: ${repo.owner}/${repo.name}`);
   lines.push("");
-  lines.push(`_Собрано: ${at}_`);
+  lines.push(`_Collected: ${at}_`);
   lines.push("");
   if (!ok) {
-    lines.push("> ⚠️ Часть запросов не прошла:");
+    lines.push("> ⚠️ Some requests failed:");
     for (const f of failures) lines.push(`> - ${f}`);
     lines.push("");
   }
-  lines.push(`**${repo.description || "Без описания"}**`);
+  lines.push(`**${repo.description || "No description"}**`);
   lines.push("");
   lines.push(
-    `Открытых issue: ${repo.openIssues ?? "?"} · ⭐ ${repo.stars ?? "?"} · ${repo.url}`,
+    `Open issues: ${repo.openIssues ?? "?"} · ⭐ ${repo.stars ?? "?"} · ${repo.url}`,
   );
   lines.push("");
-  lines.push(`## Открытые issue (${issues.length})`);
+  lines.push(`## Open issues (${issues.length})`);
   lines.push("");
-  if (issues.length === 0) lines.push("_нет_");
+  if (issues.length === 0) lines.push("_none_");
   for (const i of issues) lines.push(`- [#${i.number} ${i.title}](${i.url}) — @${i.user}`);
   lines.push("");
-  lines.push(`## Открытые pull request (${pulls.length})`);
+  lines.push(`## Open pull requests (${pulls.length})`);
   lines.push("");
-  if (pulls.length === 0) lines.push("_нет_");
+  if (pulls.length === 0) lines.push("_none_");
   for (const p of pulls) lines.push(`- [#${p.number} ${p.title}](${p.url}) — @${p.user}`);
   lines.push("");
-  lines.push(`## Последние коммиты (${commits.length})`);
+  lines.push(`## Latest commits (${commits.length})`);
   lines.push("");
-  if (commits.length === 0) lines.push("_нет_");
+  if (commits.length === 0) lines.push("_none_");
   for (const c of commits) lines.push(`- \`${c.sha}\` ${c.message} — ${c.author}`);
   lines.push("");
   return lines.join("\n");

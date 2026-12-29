@@ -1,89 +1,92 @@
-# ЁЛКА 🎄 — агент на Fly.io Sprite для Hackmas 2026
+# YOLKA 🎄 — a Fly.io Sprites agent for Hackmas 2026
 
-Персональный агент, который живёт на **Sprite**, просыпается по запросу и
-собирает сводку по GitHub-репозиторию через **Sprites-коннектор**.
+A personal agent that lives on a **Sprite**, wakes up on request, and builds a
+digest of a GitHub repository through a **Sprites connector**.
 
-Ключевая идея Hackmas: **ключ к внешнему сервису не попадает в Sprite.**
-Креденшл хранится в организации Fly.io, а агент ходит в gateway:
+The core Hackmas idea: **the key to an external service never enters the
+Sprite.** The credential stays in the Fly.io organization, and the agent calls
+the gateway instead:
 
 ```
 http://sprite.internal/v1/gateway/<provider>/<connection_id>/<path-to-api>
 ```
 
-В запросе нет заголовка `Authorization` — gateway сам подставляет токен.
+There is no `Authorization` header in the request — the gateway injects the
+token itself.
 
-## Что делает агент
+Repository: <https://github.com/ogeth777/yolka->
 
-- `GET /` — новогодняя страница управления
-- `GET /health` — жив ли процесс
-- `GET /api/status` — настроен ли коннектор и какой репозиторий смотрим
-- `POST /api/digest` — собрать сводку (открытые issue, PR, последние коммиты)
-  и записать Markdown в `DIGEST_PATH`
-- `POST /api/digest/preview` — собрать сводку на лету для любых owner/repo,
-  файл не трогать
-- `GET /api/digest` — отдать последнюю собранную сводку из файла
+## What the agent does
 
-CLI-вариант для расписаний Sprite:
+- `GET /` — the (deliberately garish) New Year control page
+- `GET /health` — is the process alive
+- `GET /api/status` — is the connector configured, and which repo is watched
+- `POST /api/digest` — build a digest (open issues, pull requests, latest
+  commits) and write the Markdown to `DIGEST_PATH`
+- `POST /api/digest/preview` — build a digest on the fly for any owner/repo
+  without touching the file
+- `GET /api/digest` — return the last built digest from disk
+
+CLI equivalent, for Sprite schedules and cron:
 
 ```bash
 node src/cli.js digest
 ```
 
-## Стек
+## Stack
 
-- Node.js ≥ 20, **ноль зависимостей** — только стандартная библиотека.
-  Поэтому `npm install` не нужен, а Docker-образ собирается за секунды.
-- `Dockerfile` слушает `0.0.0.0:$PORT` (по умолчанию 8080) — это требование
-  и Fly Machines, и Sprites.
+- Node.js ≥ 20, **zero dependencies** — standard library only, so there is no
+  `npm install` step and the Docker image builds in seconds.
+- The `Dockerfile` listens on `0.0.0.0:$PORT` (default 8080) — required by
+  both Fly Machines and Sprites.
 
-## Быстрый старт
+## Quick start
 
-### Вариант A — через дашборд Fly.io «Launch from GitHub» (Machines)
+### Option A — Fly.io dashboard, "Launch from GitHub" (Machines)
 
-1. Создай репозиторий на GitHub, например **`yolka`**, и залей туда файлы
-   из этой папки (см. раздел «Как залить на GitHub» ниже).
-2. В дашборде Fly.io: организация **`oliverceo`** → **Launch** →
-   **Launch from GitHub** → выбери этот репозиторий.
-3. Fly подхватит `Dockerfile`, создаст приложение в org `oliverceo`.
-   Если имя приложения `yolka-agent` занято — смени его в `fly.toml`.
-4. Задай секреты/переменные окружения (не в `fly.toml`, а через
-   `fly secrets set` или дашборд):
-   `CONNECTOR_PROVIDER`, `CONNECTOR_ID`, `GITHUB_OWNER`, `GITHUB_REPO`.
+1. Open your organization **`oliverceo`** in the Fly.io dashboard →
+   **Launch** → **Launch from GitHub**.
+2. Refresh the repository list and pick **`ogeth777/yolka-`**.
+3. Fly picks up `Dockerfile` (and `fly.toml`, app name `yolka-agent`) and
+   creates the app in the `oliverceo` organization. If the app name is taken,
+   change it in `fly.toml`.
+4. Set the environment variables in the dashboard
+   (`CONNECTOR_PROVIDER`, `CONNECTOR_ID`, `GITHUB_OWNER`, `GITHUB_REPO`) —
+   secrets go through `fly secrets set`, never into `fly.toml` or the code.
 
-> На Free-плане: максимум 3 Machines, машина останавливается через ~5 минут
-> простоя — для агента это нормально.
+> Free plan: at most 3 Machines, and a machine stops after ~5 minutes idle —
+> perfectly fine for an on-demand agent.
 
-### Вариант B — на Sprite (основной путь для Hackmas)
+### Option B — on a Sprite (the Hackmas path)
 
-Требования Hackmas: агент на Sprite + минимум один Sprites-коннектор.
+Hackmas requires: an agent on a Sprite + at least one Sprites connector.
 
 ```bash
 export PATH="$HOME/.fly/bin:$PATH"
 fly auth login
 
-# 1. Создать Sprite и зайти в него
+# 1. Create a Sprite and use it
 fly sprites create yolka
 fly sprites use yolka
 
-# 2. Скопировать код (из локальной папки yolka/)
-fly sprites exec -- mkdir -p /home/sprite/yolka
-#    ... залей файлы любым способом, e.g. scp/ssh внутрь Sprite
+# 2. Copy the code into the Sprite (into /home/sprite/yolka)
 
-# 3. HTTP-сервис внутри Sprite
-sprite-env services create yolka --http-port 8080 --command "node /home/sprite/yolka/src/server.js"
+# 3. Run it as an HTTP service inside the Sprite
+sprite-env services create yolka --http-port 8080 \
+  --command "node /home/sprite/yolka/src/server.js"
 
-# 4. (Опционально) публичный URL у Sprite
+# 4. (Optional) public URL for the Sprite
 fly sprites config update --url-auth public
 ```
 
-### Настройка коннектора (обязательно для обеих веток)
+### Connector setup (required for both options)
 
-1. В дашборде Fly.io открой свою организацию → **Connectors** →
-   **Add connection** → выбери провайдер (например **GitHub**, вход через OAuth).
-2. Скопируй **ID соединения** (`conn_...`).
-3. Выдай Sprite доступ к этому соединению (deny-by-default: без выдачи
-   gateway вернёт 401/403).
-4. Пропиши в окружение агента:
+1. In the Fly.io dashboard open your organization → **Connectors** →
+   **Add connection** → pick a provider (e.g. **GitHub**, sign-in via OAuth).
+2. Copy the **connection ID** (`conn_...`).
+3. Grant the Sprite access to that connection (deny-by-default: without a
+   grant the gateway returns 401/403).
+4. Configure the agent environment:
 
 ```
 CONNECTOR_PROVIDER=github
@@ -93,66 +96,45 @@ GITHUB_REPO=DOMACATCHER
 DIGEST_PATH=/home/sprite/yolka/digest.md
 ```
 
-Шаблон — в `.env.example`. Секреты клади через `fly secrets set`, никогда
-в `fly.toml` и не в код.
+A template lives in `.env.example`. Put secrets via `fly secrets set` —
+never in `fly.toml`, never in the code.
 
-## Как залить на GitHub
-
-**Способ 1 — через веб (без git на своей машине):**
-скачай из этой папки все файлы (`package.json`, `Dockerfile`, `.dockerignore`,
-`.gitignore`, `.env.example`, `fly.toml`, `LICENSE`, `README.md`, `src/*.js`),
-создай на github.com репозиторий `yolka` и перетащи файлы в окно
-«uploading an existing file». Папку `src` нужно создать в репозитории кнопкой
-«Create new file» → `src/server.js` и т.д., либо загрузить файлы внутрь папки.
-
-**Способ 2 — через git:**
+## Local check
 
 ```bash
-git init
-git add .
-git commit -m "yolka: Hackmas agent on Fly.io Sprite + GitHub connector"
-git branch -M main
-git remote add origin https://github.com/ogeth777/yolka.git
-git push -u origin main
-```
-
-## Проверка локально
-
-```bash
-node src/server.js          # http://127.0.0.1:8080
-curl localhost:8080/health  # {"ok": true, ...}
+node src/server.js            # http://127.0.0.1:8080
+curl localhost:8080/health    # {"ok": true, ...}
 curl localhost:8080/api/status
 ```
 
-Без `CONNECTOR_ID` сводка честно вернёт ошибку
-«Коннектор не настроен» — это ожидаемо: без выданного доступа gateway
-не пустит.
+Without `CONNECTOR_ID` the digest honestly returns "Connector is not
+configured" — expected: the gateway will not let an ungranted Sprite through.
 
-## Структура
+## Project structure
 
 ```
 src/
-  connector.js   # вызов gateway Sprites (Sprites 2 и 1, без Authorization)
-  github.js      # сводка по репозиторию через GitHub REST API
-  cli.js         # node src/cli.js digest — для cron/automation в Sprite
-  server.js      # HTTP: /, /health, /api/status, /api/digest(+preview)
+  connector.js   # Sprites gateway calls (Sprites 2 and 1, no Authorization header)
+  github.js      # repository digest via the GitHub REST API
+  cli.js         # node src/cli.js digest — for cron/automation on a Sprite
+  server.js      # HTTP: /, /health, /api/status, /api/digest (+preview)
 Dockerfile
-fly.toml         # вариант для Fly Machines (org oliverceo)
+fly.toml         # Fly Machines variant (organization oliverceo)
 .env.example
 ```
 
-## Демо для подачи на Hackmas
+## Demo for the Hackmas submission
 
-1. Подними агент (Sprite или Machines).
-2. Открой `/`, нажми «🎁 Собрать».
-3. Покажи Markdown-сводку по репозиторию и блок «Состояние»,
-   где видно провайдера и ID коннектора.
-4. Запиши короткий скринкаст/скриншоты и приложи к заявке вместе с ссылкой
-   на этот репозиторий.
+1. Bring the agent up (Sprite or Machines).
+2. Open `/` and click "🎁 Build".
+3. Show the Markdown digest for the repository and the Status panel with the
+   connector provider and connection ID.
+4. Record a short screencast/screenshots and attach them to the submission
+   together with a link to this repository.
 
-Дедлайн Hackmas 2026 — до полуночи PST 1 января 2027; призы: $2500 / $1500 /
-$1000 + партнёрские номинации.
+Hackmas 2026 deadline: midnight PST, January 1, 2027. Prizes: $2500 / $1500 /
+$1000 plus partner nominations.
 
-## Лицензия
+## License
 
-MIT — см. `LICENSE`.
+MIT — see `LICENSE`.
