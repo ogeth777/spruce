@@ -97,7 +97,7 @@ export function renderMarkdown(digest) {
   lines.push(`**${repo.description || "No description"}**`);
   lines.push("");
   lines.push(
-    `Open issues: ${repo.openIssues ?? "?"} · ⭐ ${repo.stars ?? "?"} · ${repo.url}`,
+    `Open issues & PRs: ${repo.openIssues ?? "?"} · ⭐ ${repo.stars ?? "?"} · ${repo.url}`,
   );
   lines.push("");
   lines.push(`## Open issues (${issues.length})`);

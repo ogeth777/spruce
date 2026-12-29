@@ -16,6 +16,16 @@ token itself.
 
 Repository: <https://github.com/ogeth777/yolka->
 
+## Live deployment
+
+- **Sprite agent (the Hackmas entry):** https://yolka-casik.sprites.app/ —
+  public, running on the Sprite `yolka` in the `oliverceo` organization.
+- **Fly Machines mirror:** https://yolka.fly.dev/
+- **Connector:** a GitHub connection (`ogeth777`, scopes `repo` + `read:org`)
+  granted to Sprites with the `yolka` name prefix. Verified live on
+  2026-12-29: the agent built a digest of `ogeth777/DOMACATCHER` through the
+  Sprites gateway — no API key exists on the Sprite.
+
 ## What the agent does
 
 - `GET /` — the (deliberately garish) New Year control page
@@ -69,14 +79,22 @@ fly auth login
 fly sprites create yolka
 fly sprites use yolka
 
-# 2. Copy the code into the Sprite (into /home/sprite/yolka)
+# 2. Copy the code into the Sprite
+git clone https://github.com/ogeth777/yolka-.git /home/sprite/yolka
 
-# 3. Run it as an HTTP service inside the Sprite
-sprite-env services create yolka --http-port 8080 \
-  --command "node /home/sprite/yolka/src/server.js"
+# 3. Run it as an HTTP service inside the Sprite (CONNECTOR_ID comes from
+#    the dashboard connection — see "Connector setup" below)
+cd /home/sprite/yolka
+sprite-env services create yolka --restart always --http-port 8080 \
+  --dir /home/sprite/yolka \
+  --env PORT=8080 --env CONNECTOR_PROVIDER=github \
+  --env CONNECTOR_ID=<connection-id> \
+  --env GITHUB_OWNER=ogeth777 --env GITHUB_REPO=DOMACATCHER \
+  --env DIGEST_PATH=/home/sprite/yolka/digest.md \
+  -- node src/server.js
 
-# 4. (Optional) public URL for the Sprite
-fly sprites config update --url-auth public
+# 4. Make the Sprite URL public (so judges/demo viewers can open it)
+fly sprites config update yolka --org oliverceo --url-auth public
 ```
 
 ### Connector setup (required for both options)
